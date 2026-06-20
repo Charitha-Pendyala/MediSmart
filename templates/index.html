@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MediSmart — AI-powered medical assistant for symptom analysis, diagnosis, and medication reminders.">
+  <title>MediSmart — AI Diagnosis System</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Vendor libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+
+  <!-- App stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+  AUTH PAGE
+══════════════════════════════════════════ -->
+<div id="page-auth" class="page active">
+  <div class="auth-grid">
+    <div class="auth-brand">
+      <div class="auth-logo">
+        <div class="auth-logo-mark">⚕</div>
+        <span class="auth-logo-text">MediSmart</span>
+      </div>
+      <h1 class="auth-headline">
+        Smarter health<br>decisions start with<br><strong>better diagnosis</strong>
+      </h1>
+      <p class="auth-sub">
+        Advanced AI-powered symptom analysis with medical reasoning.
+        Get personalized insights in seconds — right from your browser.
+      </p>
+      <div class="auth-pills">
+        <div class="auth-pill"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#42a5f5"/></svg> AI Symptom Analysis</div>
+        <div class="auth-pill"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#42a5f5"/></svg> Medicine &amp; Diet Plans</div>
+        <div class="auth-pill"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#42a5f5"/></svg> Emergency Detection</div>
+        <div class="auth-pill"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#42a5f5"/></svg> Health Profile Tracking</div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-card-eyebrow" data-i18n="patientPortal">Patient Portal</div>
+      <h2 class="auth-card-title" data-i18n="welcomeBack">Welcome back</h2>
+
+      <div class="lang-switcher-auth" id="lang-switcher-auth">
+        <button class="lang-btn-auth active" onclick="setLang('en')">EN</button>
+        <button class="lang-btn-auth" onclick="setLang('hi')">हिं</button>
+        <button class="lang-btn-auth" onclick="setLang('te')">తె</button>
+        <button class="lang-btn-auth" onclick="setLang('ta')">தமி</button>
+        <button class="lang-btn-auth" onclick="setLang('kn')">ಕನ್ನ</button>
+        <button class="lang-btn-auth" onclick="setLang('bn')">বাং</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')" data-i18n="signIn">Sign In</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')" data-i18n="register">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form active" id="form-login" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label data-i18n="username">Username</label>
+          <input type="text" id="login-username" placeholder="Enter your username" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label data-i18n="password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+        <div id="login-error" class="alert alert-error" style="display:none"></div>
+        <button type="submit" class="btn btn-sage btn-full" data-i18n="signInBtn">Sign In →</button>
+        <p class="text-sm text-muted" style="text-align:center">
+          <span data-i18n="noAccount">Don't have an account?</span>
+          <a href="#" onclick="switchAuthTab('register')" style="color:var(--sage);font-weight:600" data-i18n="createOne">Create one</a>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form" id="form-register" onsubmit="handleRegister(event)">
+        <div class="field-row">
+          <div class="field">
+            <label data-i18n="firstName">First Name</label>
+            <input type="text" id="reg-first" placeholder="First name" required>
+          </div>
+          <div class="field">
+            <label data-i18n="lastName">Last Name</label>
+            <input type="text" id="reg-last" placeholder="Last name" required>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="username">Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label data-i18n="password">Password</label>
+          <input type="password" id="reg-password" placeholder="Min 8 characters" required autocomplete="new-password">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label data-i18n="age">Age</label>
+            <input type="number" id="reg-age" placeholder="25" min="1" max="120" required>
+          </div>
+          <div class="field">
+            <label data-i18n="gender">Gender</label>
+            <select id="reg-gender" required>
+              <option value="" data-i18n="select">Select</option>
+              <option value="Male" data-i18n="male">Male</option>
+              <option value="Female" data-i18n="female">Female</option>
+              <option value="Other" data-i18n="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label data-i18n="weightKg">Weight (kg)</label>
+            <input type="number" id="reg-weight" placeholder="70" min="1" max="300">
+          </div>
+          <div class="field">
+            <label data-i18n="bloodGroup">Blood Group</label>
+            <select id="reg-blood">
+              <option value="" data-i18n="select">Select</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+        </div>
+        <div id="reg-error" class="alert alert-error" style="display:none"></div>
+        <button type="submit" class="btn btn-sage btn-full" data-i18n="createAccount">Create Account →</button>
+        <p class="text-sm text-muted" style="text-align:center">
+          <span data-i18n="haveAccount">Already have an account?</span>
+          <a href="#" onclick="switchAuthTab('login')" style="color:var(--sage);font-weight:600" data-i18n="signIn">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  MAIN APP
+══════════════════════════════════════════ -->
+<div id="page-app" class="page">
+  <div class="app-shell">
+
+    <!-- Brand Bar -->
+    <header class="brand-bar">
+      <div class="brand-bar-center" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none;user-select:none;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="brand-bar-mark" style="pointer-events:none;">⚕</div>
+          <div style="font-family:var(--font-serif);font-size:1.65rem;font-weight:600;color:#ffffff;letter-spacing:-.02em;line-height:1.1;">MediSmart <em style="font-style:italic;font-weight:300;color:#90caf9;">AI Diagnosis System</em></div>
+        </div>
+        <div style="font-size:.7rem;font-weight:600;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.18em;">Smart Diagnostics · Intelligent Care · Instant Insights</div>
+      </div>
+    </header>
+
+    <!-- Navigation Tab Bar -->
+    <nav class="top-nav-bar">
+      <div class="top-nav-item active" onclick="showSection('symptoms')" id="nav-symptoms">
+        <span class="nav-icon">🔍</span> <span data-i18n="analyzeSymptoms">Analyze Symptoms</span>
+      </div>
+      <div class="top-nav-item" onclick="showSection('results')" id="nav-results">
+        <span class="nav-icon">📊</span> <span data-i18n="diagnosisResults">Diagnosis Results</span>
+      </div>
+      <div class="top-nav-item" onclick="showSection('medicine')" id="nav-medicine">
+        <span class="nav-icon">💊</span> <span data-i18n="medicineDiet">Medicine &amp; Diet</span>
+      </div>
+      <div class="top-nav-item" onclick="showSection('profile')" id="nav-profile">
+        <span class="nav-icon">👤</span> <span data-i18n="myProfile">My Profile</span>
+      </div>
+      <div class="top-nav-item nav-emergency" onclick="showSection('emergency')" id="nav-emergency">
+        <span class="nav-icon">🚨</span> <span data-i18n="emergency">Emergency</span>
+        <span class="nav-emergency-dot"></span>
+      </div>
+      <div class="top-nav-item" onclick="showSection('reminders')" id="nav-reminders">
+        <span class="nav-icon">🔔</span> <span data-i18n="reminders">Reminders</span>
+      </div>
+      <div style="flex:1;"></div>
+      <div class="brand-bar-langs lang-switcher" id="lang-switcher-app" style="display:flex;gap:4px;align-items:center;padding:0 10px;flex-shrink:0;">
+        <button class="lang-btn active" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('hi')">हिं</button>
+        <button class="lang-btn" onclick="setLang('te')">తె</button>
+        <button class="lang-btn" onclick="setLang('ta')">தமி</button>
+        <button class="lang-btn" onclick="setLang('kn')">ಕನ್ನ</button>
+        <button class="lang-btn" onclick="setLang('bn')">বাং</button>
+      </div>
+      <div class="brand-dm dm-toggle" id="dm-toggle" onclick="toggleDarkMode()" style="flex-shrink:0;margin:0 4px;">
+        <span style="font-size:14px;">🌙</span>
+        <div class="dm-switch"></div>
+      </div>
+      <div id="sidebar-user-info" style="flex-shrink:0;"></div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Analyze Symptoms -->
+      <div id="section-symptoms" class="section-content">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1 data-i18n="analyzeSymptoms">Analyze Symptoms</h1>
+            <p data-i18n="analyzeSubtitle">Describe your symptoms for an AI-powered diagnosis</p>
+          </div>
+        </div>
+        <div class="content-area">
+          <div id="api-saved-badge" class="api-saved" style="margin-bottom:24px;">
+            ✓ <span>AI Diagnosis Ready</span>
+            &nbsp;·&nbsp;
+            <span style="font-family:monospace;font-weight:400;font-size:.75rem;">API key secured on server</span>
+          </div>
+
+          <div class="section-gap">
+            <!-- Vitals -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-icon icon-mist">📋</div>
+                <h2 data-i18n="patientVitals">Patient Vitals</h2>
+              </div>
+              <div class="card-body">
+                <div class="vital-grid">
+                  <div class="vital-card"><label data-i18n="age">Age</label><input type="number" id="vital-age" placeholder="25" min="1" max="120"><div class="vital-unit" data-i18n="years">years</div></div>
+                  <div class="vital-card"><label data-i18n="weight">Weight</label><input type="number" id="vital-weight" placeholder="70" min="1"><div class="vital-unit">kg</div></div>
+                  <div class="vital-card"><label data-i18n="bloodPressure">Blood Pressure</label><input type="text" id="vital-bp" placeholder="120/80"><div class="vital-unit">mmHg</div></div>
+                  <div class="vital-card"><label data-i18n="temperature">Temperature</label><input type="number" id="vital-temp" placeholder="98.6" step="0.1"><div class="vital-unit">°F</div></div>
+                  <div class="vital-card"><label data-i18n="heartRate">Heart Rate</label><input type="number" id="vital-hr" placeholder="72"><div class="vital-unit">bpm</div></div>
+                  <div class="vital-card"><label data-i18n="bloodGroup">Blood Group</label><input type="text" id="vital-blood" placeholder="B+"><div class="vital-unit" data-i18n="type">type</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Emergency Banner -->
+            <div id="live-emergency-banner" style="display:none;align-items:flex-start;gap:14px;background:linear-gradient(135deg,#7f0000,#c0392b);border:2px solid #ff4444;border-radius:14px;padding:18px 22px;margin-bottom:18px;animation:emergencyPulse 1.2s ease-in-out infinite;box-shadow:0 0 28px rgba(255,68,68,.55);">
+              <div style="font-size:2rem;flex-shrink:0;margin-top:2px;">🚨</div>
+              <div style="flex:1;">
+                <div style="font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:.02em;margin-bottom:5px;">⚠️ EMERGENCY DETECTED: <span class="emg-keyword" style="text-decoration:underline;"></span></div>
+                <div style="font-size:.93rem;color:rgba(255,255,255,.92);margin-bottom:12px;">This may indicate a <b>life-threatening condition</b>. Do NOT wait — go to the hospital Emergency ward immediately!</div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                  <a href="tel:112" style="display:inline-flex;align-items:center;gap:7px;background:#fff;color:#c0392b;font-weight:800;font-size:.92rem;padding:10px 20px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);">📞 Call 112 NOW</a>
+                  <a href="tel:108" style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:.92rem;padding:10px 20px;border-radius:999px;text-decoration:none;border:1.5px solid rgba(255,255,255,.45);">🚑 Ambulance 108</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Symptoms -->
+            <div class="card">
+              <div class="card-header"><div class="card-header-icon icon-sage">🩺</div><h2 data-i18n="symptoms">Symptoms</h2></div>
+              <div class="card-body">
+                <div class="field">
+                  <label data-i18n="describeSymptoms">Describe in your own words (optional)</label>
+                  <textarea id="symptom-text" rows="3" oninput="liveEmergencyCheck()"></textarea>
+                </div>
+                <div class="field" style="margin-top:14px;">
+                  <label data-i18n="quickSelect">Quick Select Common Symptoms</label>
+                  <div class="symptom-chips" id="symptom-chips"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Medical Background -->
+            <div class="card">
+              <div class="card-header"><div class="card-header-icon icon-amber">📁</div><h2 data-i18n="medicalBackground">Medical Background</h2></div>
+              <div class="card-body">
+                <div class="section-gap">
+                  <div class="field"><label data-i18n="knownAllergies">Known Allergies</label><input type="text" id="input-allergies"></div>
+                  <div class="field"><label data-i18n="currentMedications">Current Medications</label><input type="text" id="input-medications"></div>
+                  <div class="field"><label data-i18n="medicalHistory">Medical History</label><textarea id="input-history" rows="2"></textarea></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Doctor Followup Panel -->
+            <div id="followup-panel" class="card" style="display:none;">
+              <div class="card-header" style="background:linear-gradient(135deg,var(--sage),#1976d2);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:16px 22px;">
+                <div style="display:flex;align-items:center;gap:12px;width:100%;">
+                  <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:18px;flex-shrink:0;">🩺</div>
+                  <div style="flex:1;">
+                    <div style="font-weight:700;font-size:.97rem;color:#fff;">Dr. MediSmart AI</div>
+                    <div style="font-size:.75rem;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:5px;">
+                      <span style="width:7px;height:7px;border-radius:50%;background:#42a5f5;display:inline-block;animation:pulse 1.5s ease-in-out infinite;"></span>
+                      <span id="chat-status-label">Consulting now</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span id="fq-progress-label" style="font-size:.73rem;color:rgba(255,255,255,.6);font-weight:600;background:rgba(0,0,0,.15);padding:3px 10px;border-radius:var(--r-pill);"></span>
+                    <button class="btn btn-ghost btn-sm" onclick="skipFollowup()" style="color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.25);font-size:.78rem;padding:5px 12px;" data-i18n="skipAnalyze">Skip &amp; Analyze →</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body" style="padding:0;">
+                <div id="chat-messages" style="height:420px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;background:var(--bg-muted,#f4f6f9);"></div>
+                <div id="fq-loading" style="display:none;padding:10px 20px 0;background:var(--bg-muted,#f4f6f9);">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--sage),var(--sage-mid));display:grid;place-items:center;font-size:13px;flex-shrink:0;">🩺</div>
+                    <div class="fq-typing-bubble"><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+                <div id="chat-chips-area" style="display:none;padding:12px 20px 0;background:var(--bg-muted,#f4f6f9);"></div>
+                <div id="chat-input-bar" style="display:none;padding:12px 16px;background:var(--bg-card,#fff);border-top:1.5px solid var(--bdr,#dde3ec);display:flex;gap:10px;align-items:flex-end;">
+                  <textarea id="chat-user-input" rows="1" style="flex:1;border:1.5px solid var(--bdr);border-radius:var(--r-md);padding:10px 14px;font-family:var(--font-sans);font-size:.9rem;color:var(--text-base);background:var(--bg-input,#fff);outline:none;resize:none;max-height:110px;overflow-y:auto;line-height:1.5;transition:border-color .2s;" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSendMessage();}"></textarea>
+                  <button onclick="chatSendMessage()" title="Send" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--sage),var(--sage-mid));border:none;cursor:pointer;display:grid;place-items:center;flex-shrink:0;box-shadow:0 4px 12px rgba(21,101,192,.35);transition:.2s;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </div>
+                <div id="fq-done" style="display:none;padding:28px;text-align:center;background:var(--bg-card,#fff);border-top:1.5px solid var(--bdr);">
+                  <div style="font-size:2.4rem;margin-bottom:10px;">✅</div>
+                  <div style="font-weight:700;font-size:1.05rem;color:var(--text-base);margin-bottom:6px;" data-i18n="allDone">All done!</div>
+                  <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:18px;" data-i18n="answersHelp">Your answers will help improve diagnosis accuracy.</div>
+                  <button class="btn btn-sage" onclick="runAnalysisWithFollowup()" style="padding:13px 40px;font-size:.97rem;" data-i18n="runAIAnalysis">⚡ Run AI Analysis</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Analyze Button -->
+            <div class="analyze-wrap">
+              <button class="btn btn-sage" onclick="startFollowup()" id="analyze-btn" style="padding:13px 32px;font-size:.97rem;" data-i18n="runAIAnalysis">⚡ Run AI Analysis</button>
+              <p class="disclaimer-inline" data-i18n="disclaimer">For educational purposes only.<br>Not a substitute for professional medical advice.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnosis Results -->
+      <div id="section-results" class="section-content" style="display:none">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1 data-i18n="diagnosisResults">Diagnosis Results</h1>
+            <p data-i18n="resultsSubtitle">AI-powered analysis of your symptoms</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-ghost btn-sm" onclick="downloadPDFReport()" id="pdf-btn" style="display:none;gap:6px;"><span>📄</span> <span data-i18n="downloadPDF">Download PDF Report</span></button>
+            <button class="btn btn-ghost btn-sm" onclick="showSection('symptoms')" data-i18n="newAnalysis">← New Analysis</button>
+          </div>
+        </div>
+        <div class="content-area" id="results-content">
+          <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <h2 data-i18n="noResultsYet">No Results Yet</h2>
+            <p data-i18n="noResultsDesc">Run a symptom analysis to see your diagnosis here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medicine & Diet -->
+      <div id="section-medicine" class="section-content" style="display:none">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1 data-i18n="medicineDiet">Medicine &amp; Diet</h1>
+            <p data-i18n="medicineSubtitle">Personalized treatment recommendations</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="downloadPDFReport()" id="pdf-btn-med" style="display:none;gap:6px;"><span>📄</span> <span data-i18n="downloadPDF">Download PDF Report</span></button>
+        </div>
+        <div class="content-area" id="medicine-content">
+          <div class="empty-state">
+            <div class="empty-state-icon">💊</div>
+            <h2 data-i18n="noRecommendations">No Recommendations Yet</h2>
+            <p data-i18n="noRecDesc">Complete a symptom analysis to get medicine and diet recommendations.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div id="section-profile" class="section-content" style="display:none">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1 data-i18n="myProfile">My Profile</h1>
+            <p data-i18n="profileSubtitle">Your health profile and settings</p>
+          </div>
+        </div>
+        <div class="content-area" id="profile-content"></div>
+      </div>
+
+      <!-- Emergency -->
+      <div id="section-emergency" class="section-content" style="display:none">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1 data-i18n="emergencyGuide">Emergency Guide</h1>
+            <p data-i18n="emergencySubtitle">Critical numbers, warning signs, and first-aid steps</p>
+          </div>
+        </div>
+        <div class="content-area" id="emergency-dynamic-content"></div>
+      </div>
+
+      <!-- Reminders -->
+      <div id="section-reminders" class="section-content" style="display:none">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>📧 Gmail Medicine Reminders</h1>
+            <p>Server-scheduled reminders — fire even when this tab is closed</p>
+          </div>
+        </div>
+        <div class="content-area">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><div class="card-header-icon icon-sage" style="font-size:18px;"></div><h2 style="font-size:1rem;">Add a Medicine Reminder</h2></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+                <div class="field"><label>Patient Name</label><input type="text" id="sms-patient-name" placeholder="e.g. Ravi Kumar"></div>
+                <div class="field"><label>Patient Gmail Address <span style="color:var(--coral);font-weight:700;">*required</span></label><input type="email" id="sms-email" placeholder="patient@gmail.com" required></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;">
+                <div class="field"><label>Medicine Name <span style="color:var(--coral);font-weight:700;">*</span></label><input type="text" id="sms-medicine" placeholder="e.g. Paracetamol 500mg"></div>
+                <div class="field"><label>Dosage &amp; Frequency</label><input type="text" id="sms-dosage" placeholder="e.g. 1 tablet, 3× daily"></div>
+                <div class="field"><label>Duration</label><input type="text" id="sms-duration" placeholder="e.g. 5 days"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;">
+                <div class="field"><label>Daily Reminder Time <span style="color:var(--coral);font-weight:700;">*</span></label><input type="time" id="sms-time" value="08:00"></div>
+                <div class="field"><label>Start Date</label><input type="date" id="sms-start-date"></div>
+                <div class="field"><label>End Date</label><input type="date" id="sms-end-date"></div>
+              </div>
+              <div class="field" style="margin-bottom:18px;"><label>Custom Note (optional)</label><input type="text" id="sms-custom-msg" placeholder="e.g. Take with warm water after meals"></div>
+              <input type="hidden" id="sms-phone" value="">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sage" onclick="addSMSReminder()" style="padding:12px 30px;font-size:.95rem;">📅 Schedule Reminder</button>
+                <button class="btn btn-ghost btn-sm" onclick="sendTestEmail()" style="color:var(--sage);border-color:rgba(21,101,192,.35);">📧 Send Test Email Now</button>
+              </div>
+              <div id="sms-add-status" style="margin-top:14px;display:none;"></div>
+            </div>
+          </div>
+
+          <div id="sms-autofill-card" class="card" style="margin-bottom:20px;display:none;">
+            <div class="card-header"><div class="card-header-icon icon-sage">⚡</div><h2 data-i18n="autoFillTitle">Auto-fill from Last Diagnosis</h2></div>
+            <div class="card-body">
+              <div style="font-size:.86rem;color:var(--ink-60);margin-bottom:14px;" data-i18n="autoFillDesc">Your last diagnosis has medicines. Click one to auto-fill the form:</div>
+              <div id="sms-autofill-meds" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><div class="card-header-icon icon-mist" style="font-size:18px;">📋</div><h2 style="font-size:1rem;">Scheduled Reminders</h2></div>
+            <div class="card-body">
+              <div id="sms-reminders-list">
+                <div class="empty-state" style="padding:32px 16px;">
+                  <div class="empty-state-icon" style="font-size:32px;">📭</div>
+                  <h3 style="font-size:1rem;" data-i18n="noRemindersYet">No reminders yet</h3>
+                  <p style="color:var(--text-muted);font-size:.84rem;">Add a reminder above — emails are sent by the server at the scheduled time every day.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="font-size:.83rem;">
+            <span>ℹ️</span>
+            <span>Reminders are scheduled on the server — they fire even when this tab is closed. The server sends emails via EmailJS at the set time every day. Free EmailJS plan includes 200 emails/month.</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-box">
+    <div class="loading-pulse"></div>
+    <h3 data-i18n="analyzingSymptoms">Analyzing Symptoms</h3>
+    <p data-i18n="analyzingDesc">AI is processing your health data…</p>
+  </div>
+</div>
+
+<!-- App JavaScript modules (load order matters) -->
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/symptoms.js') }}"></script>
+<script src="{{ url_for('static', filename='js/render.js') }}"></script>
+<script src="{{ url_for('static', filename='js/emergency.js') }}"></script>
+<script src="{{ url_for('static', filename='js/followup.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pdf.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reminders.js') }}"></script>
+
+</body>
+</html>
